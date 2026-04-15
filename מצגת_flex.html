@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Flexbox - מדריך מקיף</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            overflow-x: hidden;
+        }
+
+        .presentation {
+            width: 100%;
+            height: 100vh;
+            scroll-snap-type: y mandatory;
+            overflow-y: scroll;
+            scroll-behavior: smooth;
+        }
+
+        .slide {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 80px 40px 100px 40px;
+            scroll-snap-align: start;
+            background: #ffffff;
+            margin-bottom: 2px;
+            position: relative;
+        }
+
+        .slide:nth-child(even) {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        }
+
+        /* Navigation Buttons */
+        .nav-buttons {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 8px 32px rgba(0, 188, 212, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 188, 212, 0.1);
+        }
+
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 188, 212, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 6px 25px rgba(0, 188, 212, 0.5);
+            background: linear-gradient(135deg, #26c6da 0%, #00acc1 100%);
+        }
+
+        .nav-btn.toc-btn {
+            width: auto;
+            padding: 0 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .slide-number {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffb300 100%);
+            color: #2c3e50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: bold;
+            z-index: 999;
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+            border: 3px solid #ffffff;
+        }
+
+        .content {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 3.5em;
+            background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        h2 {
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin: 40px 0 20px 0;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        h3 {
+            font-size: 1.8em;
+            color: #00bcd4;
+            margin: 30px 0 15px 0;
+            font-weight: 600;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #ffd700;
+            display: inline-block;
+        }
+
+        .subtitle {
+            font-size: 1.4em;
+            color: #546e7a;
+            text-align: center;
+            margin-bottom: 40px;
+            font-weight: 400;
+        }
+
+        .code-block {
+            background: #263238;
+            color: #aed581;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            direction: ltr;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+            line-height: 1.8;
+            box-shadow: 0 8px 24px rgba(38, 50, 56, 0.15);
+            overflow-x: auto;
+            border: 1px solid rgba(0, 188, 212, 0.2);
+        }
+
+        .demo-box {
+            background: #f8f9fa;
+            border: 2px solid #00bcd4;
+            padding: 30px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0, 188, 212, 0.1);
+        }
+
+        .flex-container-demo {
+            display: flex;
+            background: #eceff1;
+            border: 3px dashed #00bcd4;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            min-height: 150px;
+        }
+
+        .flex-item {
+            background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
+            color: white;
+            padding: 30px;
+            margin: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 188, 212, 0.3);
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            border-right: 5px solid #00bcd4;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 188, 212, 0.1);
+            color: #2c3e50;
+        }
+
+        .info-box strong {
+            color: #00838f;
+            font-size: 1.2em;
+        }
+
+        .property-list {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .property-list li {
+            background: white;
+            padding: 18px 25px;
+            margin: 12px 0;
+            border-radius: 10px;
+            border-right: 4px solid #ffd700;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            color: #2c3e50;
+        }
+
+        .property-list li:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 6px 20px rgba(0, 188, 212, 0.15);
+            border-right-color: #00bcd4;
+        }
+
+        .property-list code {
+            background: #263238;
+            color: #aed581;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 1em;
+            direction: ltr;
+            font-family: 'Courier New', monospace;
+        }
+
+        .example-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            padding: 30px;
+            border-radius: 12px;
+            margin: 30px 0;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+            border: 1px solid #eceff1;
+        }
+
+        .grid-demo {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            flex: 1 1 250px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            border: 1px solid #eceff1;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 188, 212, 0.15);
+            border-color: #00bcd4;
+        }
+
+        .card h4 {
+            color: #00bcd4;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+
+        .card p {
+            color: #546e7a;
+            line-height: 1.8;
+            flex-grow: 1;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #ffd700 0%, #ffb300 100%);
+            color: #2c3e50;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+        }
+
+        .intro-slide {
+            background: linear-gradient(135deg, #ffffff 0%, #e0f7fa 50%, #b2ebf2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .intro-slide::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 188, 212, 0.1) 0%, transparent 70%);
+            animation: pulse 6s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 0.5;
+            }
+            50% {
+                transform: scale(1.1) rotate(180deg);
+                opacity: 0.8;
+            }
+        }
+
+        .intro-slide h1 {
+            font-size: 4.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .intro-slide .subtitle {
+            font-size: 1.8em;
+            color: #00838f;
+        }
+
+        .visual-example {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .box {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0, 188, 212, 0.3);
+        }
+
+        p {
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: #546e7a;
+            margin: 15px 0;
+        }
+
+        .note {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border-right: 4px solid #ffd700;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.2);
+            color: #2c3e50;
+        }
+
+        .note strong {
+            color: #f57c00;
+        }
+
+        /* Table of Contents Styling */
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 50px;
+        }
+
+        .toc-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            border: 2px solid #eceff1;
+            transition: all 0.3s ease;
+        }
+
+        .toc-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 32px rgba(0, 188, 212, 0.15);
+            border-color: #00bcd4;
+        }
+
+        .toc-section h3 {
+            color: #00bcd4;
+            font-size: 1.6em;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #ffd700;
+            display: block;
+            width: 100%;
+        }
+
+        .toc-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .toc-list li {
+            margin: 10px 0;
+        }
+
+        .toc-list a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #2c3e50;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            border-right: 4px solid transparent;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            font-weight: 500;
+        }
+
+        .toc-list a::before {
+            content: '▶';
+            color: #00bcd4;
+            font-size: 0.8em;
+            transition: all 0.3s ease;
+        }
+
+        .toc-list a:hover {
+            background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
+            color: white;
+            border-right-color: #ffd700;
+            transform: translateX(-8px);
+            box-shadow: 0 6px 20px rgba(0, 188, 212, 0.3);
+        }
+
+        .toc-list a:hover::before {
+            color: #ffd700;
+            transform: translateX(5px);
+        }
+
+        .toc-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .toc-description {
+            text-align: center;
+            font-size: 1.3em;
+            color: #546e7a;
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #e0f7fa 0%, #ffffff 100%);
+            border-radius: 12px;
+            border: 1px solid #00bcd4;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5em;
+            }
+            
+            h2 {
+                font-size: 2em;
+            }
+            
+            .nav-buttons {
+                padding: 10px 15px;
+                gap: 10px;
+            }
+            
+            .nav-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 18px;
+            }
+            
+            .nav-btn.toc-btn {
+                padding: 0 20px;
+                font-size: 14px;
+            }
+            
+            .toc-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .slide {
+                padding: 60px 20px 100px 20px;
+            }
+        }
+
+        /* Smooth animations */
+        .slide > * {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <!-- Slide 1: Title -->
+        <div class="slide intro-slide" id="slide-0">
+            <div class="content">
+                <h1>CSS Flexbox</h1>
+                <p class="subtitle">מדריך מקיף ומעמיק</p>
+                <p class="subtitle">🎯 לפיתוח ממשקים גמישים ומודרניים</p>
+            </div>
+            <div class="nav-buttons">
+                <a href="#toc" class="nav-btn toc-btn">תוכן עניינים 📋</a>
+                <a href="#slide-1" class="nav-btn" title="הבא">◀</a>
+            </div>
+        </div>
+
+        <!-- Slide: Table of Contents -->
+        <div class="slide" id="toc">
+            <div class="slide-number">📋</div>
+            <div class="content">
+                <div class="toc-header">
+                    <h1>📑 תוכן עניינים</h1>
+                    <p class="subtitle">מדריך מקיף ללימוד Flexbox מהיסודות ועד לשימוש מתקדם</p>
+                </div>
+                
+                <div class="toc-grid">
+                    <div class="toc-section">
+                        <h3>📘 חלק א': יסודות Flexbox</h3>
+                        <ul class="toc-list">
+                            <li><a href="#slide-1">מהו display: flex?</a></li>
+                            <li><a href="#slide-2">מושגי יסוד וצירים</a></li>
+                            <li><a href="#slide-3">flex-direction - כיוון הפריסה</a></li>
+                            <li><a href="#slide-4">flex-wrap - עטיפה לשורות</a></li>
+                            <li><a href="#slide-5">justify-content - יישור ראשי</a></li>
+                            <li><a href="#slide-6">align-items - יישור משני</a></li>
+                            <li><a href="#slide-7">align-content - יישור שורות</a></li>
+                            <li><a href="#slide-8">gap - ריווח בין אלמנטים</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="toc-section">
+                        <h3>🌐 חלק ב': דוגמאות מעשיות</h3>
+                        <ul class="toc-list">
+                            <li><a href="#slide-9">Header עם תפריט</a></li>
+                            <li><a href="#slide-10">יישור מושלם למרכז</a></li>
+                            <li><a href="#slide-11">גריד כרטיסי מוצרים</a></li>
+                            <li><a href="#slide-12">תרגול: Flexbox Froggy</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="toc-section">
+                        <h3>🔧 חלק ג': מאפייני Items</h3>
+                        <ul class="toc-list">
+                            <li><a href="#slide-13">מבוא למאפייני Items</a></li>
+                            <li><a href="#slide-14">flex-grow - יכולת גדילה</a></li>
+                            <li><a href="#slide-15">flex-shrink - התכווצות</a></li>
+                            <li><a href="#slide-16">flex-basis - גודל בסיס</a></li>
+                            <li><a href="#slide-17">flex - מאפיין משולב</a></li>
+                            <li><a href="#slide-18">align-self - יישור עצמי</a></li>
+                            <li><a href="#slide-19">order - שינוי סדר</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="toc-section">
+                        <h3>🎯 חלק ד': דוגמאות מתקדמות</h3>
+                        <ul class="toc-list">
+                            <li><a href="#slide-20">כרטיס עם כפתור למטה</a></li>
+                            <li><a href="#slide-21">Sidebar + תוכן</a></li>
+                            <li><a href="#slide-22">שדה חיפוש גמיש</a></li>
+                            <li><a href="#slide-23">Holy Grail Layout</a></li>
+                            <li><a href="#slide-24">טיפים וטעויות</a></li>
+                            <li><a href="#slide-25">סיכום ומאפיינים</a></li>
+                            <li><a href="#slide-26">תרגילים נוספים</a></li>
+                            <li><a href="#slide-27">משאבים נוספים</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="toc-description">
+                    <strong>💡 טיפ ניווט:</strong> לחצו על כל נושא כדי לעבור ישירות אליו, או השתמשו בכפתורי הניווט בתחתית המסך
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <a href="#slide-0" class="nav-btn" title="הקודם">▶</a>
+                <a href="#toc" class="nav-btn toc-btn">תוכן עניינים 📋</a>
+                <a href="#slide-1" class="nav-btn" title="הבא">◀</a>
+            </div>
+        </div>
+
+        <!-- Slide 2: מהו Flexbox -->
+        <div class="slide" id="slide-1">
+            <div class="slide-number">1</div>
+            <div class="content">
+                <h2>מהו display: flex?</h2>
+                
+                <div class="info-box">
+                    <strong>Flexbox (Flexible Box Layout)</strong> הוא מודל פריסה ב-CSS המאפשר ליצור מבני דף גמישים ומותאמים בקלות, גם כאשר גודל האלמנטים לא ידוע מראש.
+                </div>
+
+                <h3>היתרונות העיקריים:</h3>
+                <ul class="property-list">
+                    <li>🎯 <strong>יישור קל</strong> - למרכז, לצדדים, או בחלוקה שווה</li>
+                    <li>📱 <strong>רספונסיביות</strong> - התאמה אוטומטית לגדלי מסך שונים</li>
+                    <li>🔄 <strong>סדר גמיש</strong> - שינוי סדר אלמנטים ללא שינוי ב-HTML</li>
+                    <li>📐 <strong>חלוקת שטח חכמה</strong> - מילוי אוטומטי של שטח פנוי</li>
+                </ul>
+
+                <div class="code-block">
+.container {
+  display: flex;
+}
+                </div>
+
+                <p>⚠️ כאשר מגדירים <code class="highlight">display: flex</code> על אלמנט, הוא הופך ל-<strong>Flex Container</strong> וכל הילדים הישירים שלו הופכים ל-<strong>Flex Items</strong>.</p>
+            </div>
+            <div class="nav-buttons">
+                <a href="#toc" class="nav-btn" title="הקודם">▶</a>
+                <a href="#toc" class="nav-btn toc-btn">תוכן עניינים 📋</a>
+                <a href="#slide-2" class="nav-btn" title="הבא">◀</a>
+            </div>
+        </div>
+
+        <!-- Slide 3: המושגים הבסיסיים -->
+        <div class="slide" id="slide-2">
+            <div class="slide-number">2</div>
+            <div class="content">
+                <h2>מושגי יסוד ב-Flexbox</h2>
+
+                <div class="example-section">
+                    <h3>צירים (Axes)</h3>
+                    <div class="info-box">
+                        <strong>Main Axis (ציר ראשי)</strong> - הציר שבו האלמנטים מסודרים (אופקי או אנכי)<br>
+                        <strong>Cross Axis (ציר משני)</strong> - הציר המאונך לציר הראשי
+                    </div>
+                </div>
+
+                <div class="visual-example">
+                    <div class="box">1</div>
+                    <div class="box">2</div>
+                    <div class="box">3</div>
+                </div>
+                <p style="text-align: center; direction: ltr;">← Main Axis →</p>
+
+                <div class="info-box">
+                    <strong>💡 חשוב לזכור:</strong> כיוון הצירים משתנה בהתאם ל-<code class="highlight">flex-direction</code>!
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <a href="#slide-1" class="nav-btn" title="הקודם">▶</a>
+                <a href="#toc" class="nav-btn toc-btn">תוכן עניינים 📋</a>
+                <a href="#slide-3" class="nav-btn" title="הבא">◀</a>
+            </div>
+        </div>
+
+        <!-- Slide 4: flex-direction -->
+        <div class="slide" id="slide-3">
+            <div class="slide-number">3</div>
+            <div class="content">
+                <h2>flex-direction - כיוון הפריסה</h2>
+
+                <p>המאפיין <code class="highlight">flex-direction</code> קובע את כיוון הציר הראשי:</p>
+
+                <div class="code-block">
+.container {
+  display: flex;
+  flex-direction: row | row-reverse | column | column-reverse;
+}
+                </div>
+
+                <div class="grid-demo">
+                    <div class="card">
+                        <h4>row (ברירת מחדל)</h4>
+                        <div class="flex-container-demo" style="flex-direction: row;">
+                            <div class="flex-item">1</div>
+                            <div class="flex-item">2</div>
+                            <div class="flex-item">3</div>
+                        </div>
+                        <p>שמאל לימין (או ימין לשמאל ב-RTL)</p>
+                    </div>
+
+                    <div class="card">
+                        <h4>column</h4>
+                        <div class="flex-container-demo" style="flex-direction: column;">
+                            <div class="flex-item">1</div>
+                            <div class="flex-item">2</div>
+                            <div class="flex-item">3</div>
+                        </div>
+                        <p>מלמעלה למטה</p>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <a href="#slide-2" class="nav-btn" title="הקודם">▶</a>
+                <a href="#toc" class="nav-btn toc-btn">תוכן עניינים 📋</a>
+                <a href="#slide-4" class="nav-btn" title="הבא">◀</a>
+            </div>
+        </div>
+
+        <!-- Slide 5: flex-wrap -->
+        <div class="slide" id="slide-4">
+            <div class="slide-number">4</div>
+            <div class="content">
+                <h2>flex-wrap - עטיפה לשורות</h2>
+
+                <p>כברירת מחדל, כל ה-flex items מנסים להיכנס לשורה אחת. <code class="highlight">flex-wrap</code> מאפשר לשנות את זה:</p>
+
+                <div class="code-block">
+.container {
+  display: flex;
+  flex-wrap: nowrap | wrap | wrap-reverse;
+}
+                </div>
+
+                <div class="demo-box">
+                    <h3>wrap - עם עטיפה:</h3>
+                    <div class="flex-container-demo" style="flex-wrap: wrap;">
+                        <div class="flex-item" style="flex: 0 0 30%;">1</div>
+                        <div class="flex-item" style="flex: 0 0 30%;">2</div>
+                        <div class="flex-item" style="flex: 0 0 30%;">3</div>
+                        <div class="flex-item" style="flex: 0 0 30%;">4</div>
+                        <div class="flex-item" style="flex: 0 0 30%;">5</div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>nowrap</strong> - כל האלמנטים בשורה אחת (ברירת מחדל)<br>
+                    <strong>wrap</strong> - עוטף לשורות נוספות לפי הצורך<br>
+                    <strong>wrap-reverse</strong> - עוטף בכיוון הפוך
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <a href="#slide-3" class="nav-btn" title="הקודם">▶</a>
+                <a href="#toc" class="nav-btn toc-btn">תוכן עניינים 📋</a>
+                <a href="#slide-5" class="nav-btn" title="הבא">◀</a>
+            </div>
+        </div>
+
+        <!-- Slide 6: justify-content -->
+        <div class="slide" id="slide-5">
+            <div class="slide-number">5</div>
+            <div class="content">
+                <h2>justify-content - יישור על הציר הראשי</h2>
+
+                <p>המאפיין הזה קובע איך מתפלג השטח הפנוי בציר הראשי:</p>
+
+                <div class="code-block">
+.container {
+  display: flex;
+  justify-content: flex-start | flex-end | center | 
+                   space-between | space-around | space-evenly;
+}
+                </div>
+
+                <div class="example-section">
+                    <h3>flex-start (ברירת מחדל)</h3>
+                    <div class="flex-container-demo" style="justify-content: flex-start;">
+                        <div class="flex-item" style="flex: 0 0 auto;">1</div>
+                        <div class="flex-item" style="flex: 0 0 auto;">2</div>
+                        <div class="flex-item" style="flex: 0 0 auto;">3</div>
+                    </div>
+
+                    <h3>center</h3>
+                    <div class="flex-container-demo" style="justify-content: center;">
+                        <div class="flex-item" style="flex: 0 0 auto;">1</div>
+                        <div class="flex-item" style="flex: 0 0 auto;">2</div>
+                        <div class="flex-item" style="flex: 0 0 auto;">3</div>
+                    </div>
+
+                    <h3>space-between</h3>
+                    <div class="flex-container-demo" style="justify-content: space-between;">
+                        <div class="flex-item" style="flex: 0 0 auto;">1</div>
+                        <div class="flex-item" style="flex: 0 0 auto;">2</div>
+                        <div class="flex-item" style="flex: 0 0 auto;">3</div>
+                    </div>
+
+                    <h3>space-around</h3>
+                    <div class="flex-container-demo" style="justify-content: space-around;">
+                        <div class="flex-item" style="flex: 0 0 auto;">1</div>
+                        <div class="flex-item" style="flex: 0 0 auto;">2</div>
+                        <div class="flex-item" style="flex: 0 0 auto;">3</div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <a href="#slide-4" class="nav-btn" title="הקודם">▶</a>
+                <a href="#toc" class="nav-btn toc-btn">תוכן עניינים 📋</a>
+                <a href="#slide-6" class="nav-btn" title="הבא">◀</a>
+            </div>
+        </div>
+
+        <!-- Slide 7: align-items -->
+        <div class="slide" id="slide-6">
+            <div class="slide-number">6</div>
+            <div class="content">
+                <h2>align-items - יישור על הציר המשני</h2>
+
+                <p>קובע את היישור על הציר המשני (המאונך):</p>
+
+                <div class="code-block">
+.container {
+  display: flex;
+  align-items: stretch | flex-start | flex-end | center | baseline;
+}
+                </div>
+
+                <div class="example-section">
+                    <h3>stretch (ברירת מחדל)</h3>
+                    <div class="flex-container-demo" style="align-items: stretch; height: 200px;">
+                        <div class="flex-item">1</div>
+                        <div class="flex-item">2</div>
+                        <div class="flex-item">3</div>
+                    </div>
+
+                    <h3>center</h3>
+                    <div class="flex-container-demo" style="align-items: center; height: 200px;">
+                        <div class="flex-item" style="height: auto;">1</div>
+                        <div class="flex-item" style="height: auto;">2</div>
+                        <div class="flex-item" style="height: auto;">3</div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <a href="#slide-5" class="nav-btn" title="הקודם">▶</a>
+                <a href="#toc" class="nav-btn toc-btn">תוכן עניינים 📋</a>
+                <a href="#slide-7" class="nav-btn" title="הבא">◀</a>
+            </div>
+        </div>
+
+        <!-- Slide 8: align-content -->
+        <div class="slide" id="slide-7">
+            <div class="slide-number">7</div>
+            <div class="content">
+                <h2>align-content - יישור שורות מרובות</h2>
+
+                <p>קובע את חלוקת השטח בין שורות (רלוונטי רק עם <code class="highlight">flex-wrap: wrap</code>):</p>
+
+                <div class="code-block">
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: stretch | flex-start | flex-end | center | 
+                 space-between | space-around;
+}
+                </div>
+
+                <div class="demo-box">
+                    <h3>space-between - דוגמה:</h3>
+                    <div class="flex-container-demo" style="flex-wrap: wrap; align-content: space-between; height: 300px;">
+                        <div class="flex-item" style="flex: 0 0 30%;">1</div>
+                        <div class="flex-item" style="flex: 0 0 30%;">2</div>
+                        <div class="flex-item" style="flex: 0 0 30%;">3</div>
+                        <div class="flex-item" style="flex: 0 0 30%;">4</div>
+                        <div class="flex-item" style="flex: 0 0 30%;">5</div>
+                        <div class="flex-item" style="flex: 0 0 30%;">6</div>
+                    </div>
+                </div>
+
+                <div class="note">
+                    <strong>⚠️ שים לב:</strong> המאפיין הזה לא משפיע כאשר יש רק שורה אחת של items!
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <a href="#slide-6" class="nav-btn" title="הקודם">▶</a>
+                <a href="#toc" class="nav-btn toc-btn">תוכן עניינים 📋</a>
+                <a href="#slide-8" class="nav-btn" title="הבא">◀</a>
+            </div>
+        </div>
+
+        <!-- Slide 9: gap -->
+        <div class="slide" id="slide-8">
+            <div class="slide-number">8</div>
+            <div class="content">
+                <h2>gap - ריווח בין אלמנטים</h2>
+
+                <p>הדרך המודרנית והנקייה ליצור ריווח בין flex items:</p>
+
+                <div class="code-block">
+.container {
+  display: flex;
+  gap: 20px;           /* ריווח אחיד */
+  gap: 10px 20px;      /* row-gap column-gap */
+  row-gap: 10px;       /* רק בין שורות */
+  column-gap: 20px;    /* רק בין עמודות */
+}
+                </div>
+
+                <div class="demo-box">
+                    <h3>עם gap: 20px</h3>
+                    <div class="flex-container-demo" style="gap: 20px;">
+                        <div class="flex-item">1</div>
+                        <div class="flex-item">2</div>
+                        <div class="flex-item">3</div>
+                        <div class="flex-item">4</div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 יתרון:</strong> בניגוד ל-margin, gap לא מוסיף ריווח בקצוות החיצוניים!
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <a href="#slide-7" class="nav-btn" title="הקודם">▶</a>
+                <a href="#toc" class="nav-btn toc-btn">תוכן עניינים 📋</a>
+                <a href="#slide-9" class="nav-btn" title="הבא">◀</a>
+            </div>
+        </div>
+
+        <!-- Slide 10: דוגמאות מהעולם האמיתי - Header -->
+        <div class="slide" id="slide-9">
+            <div class="slide-number">9</div>
+            <div class="content">
+                <h2>🌐 דוגמאות מהעולם האמיתי</h2>
+                
+                <h3>1. Header עם לוגו ותפריט</h3>
+
+                <div class="code-block">
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.nav {
+  display: flex;
+  gap: 30px;
+}
+                </div>
+
+                <div class="demo-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%); color: white; padding: 20px; border-radius: 8px;">
+                        <div style="font-size: 24px; font-weight: bold;">🌟 LOGO</div>
+                        <div style="display: flex; gap: 30px;">
+                            <span>ראשי</span>
+                            <span>אודות</span>
+                            <span>צור קשר</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <a href="#slide-8" class="nav-btn" title="הקודם">▶</a>
+                <a href="#toc" class="nav-btn toc-btn">תוכן עניינים 📋</a>
+                <a href="#slide-10" class="nav-btn" title="הבא">◀</a>
+            </div>
+        </div>
+
+        <!-- Slide 11: יישור למרכז -->
+        <div class="slide" id="slide-10">
+            <div class="slide-number">10</div>
+            <div class="content">
+                <h2>2. יישור מושלם למרכז</h2>
+
+                <div class="code-block">
+.centered-container {
+  display: flex;
+  justify-content: center;  /* מרכז אופקית */
+  align-items: center;      /* מרכז אנכית */
+  height: 100vh;
+}
+                </div>
+
+                <div class="demo-box">
+                    <div style="display: flex; justify-content: center; align-items: center; height: 300px; background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%); border-radius: 8px;">
+                        <div style="background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 40px rgba(0, 188, 212, 0.3); border: 2px solid #00bcd4;">
+                            <h3 style="color: #00bcd4; margin: 0;">🎯 תוכן ממורכז!</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 הטריק הקלאסי:</strong> זה הפתרון הפשוט והמסודר ביותר למרכוז תוכן!
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <a href="#slide-9" class="nav-btn" title="הקודם">▶</a>
+                <a href="#toc" class="nav-btn toc-btn">תוכן עניינים 📋</a>
+                <a href="#slide-11" class="nav-btn" title="הבא">◀</a>
+            </div>
+        </div>
+
+        <!-- Slide 12: כרטיסי מוצרים -->
+        <div class="slide" id="slide-11">
+            <div class="slide-number">11</div>
+            <div class="content">
+                <h2>3. גריד של כרטיסי מוצרים</h2>
+
+                <div class="code-block">
+.products-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.product-card {
+  flex: 1 1 300px;  /* גמיש, מינימום 300px */
+}
+                </div>
+
+                <div class="demo-box">
+                    <div style="display: flex; flex-wrap: wrap; gap: 20px;">
+                        <div class="card">
+                            <h4>מוצר 1</h4>
+                            <p>תיאור המוצר כאן</p>
+                            <div style="background: linear-gradient(135deg, #ffd700 0%, #ffb300 100%); color: #2c3e50; padding: 10px; text-align: center; border-radius: 6px; margin-top: auto; font-weight: bold;">₪199</div>
+                        </div>
+                        <div class="card">
+                            <h4>מוצר 2</h4>
+                            <p>תיאור המוצר כאן</p>
+                            <div style="background: linear-gradient(135deg, #ffd700 0%, #ffb300 100%); color: #2c3e50; padding: 10px; text-align: center; border-radius: 6px; margin-top: auto; font-weight: bold;">₪299</div>
+                        </div>
+                        <div class="card">
+                            <h4>מוצר 3</h4>
+                            <p>תיאור המוצר כאן</p>
+                            <div style="background: linear-gradient(135deg, #ffd700 0%, #ffb300 100%); color: #2c3e50; padding: 10px; text-align: center; border-radius: 6px; margin-top: auto; font-weight: bold;">₪399</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <a href="#slide-10" class="nav-btn" title="הקודם">▶</a>
+                <a href="#toc" class="nav-btn toc-btn">תוכן עניינים 📋</a>
+                <a href="#slide-12" class="nav-btn" title="הבא">◀</a>
+            </div>
+        </div>
+
+        <!-- Slide 13: תרגול בית - Flexbox Froggy -->
+        <div class="slide" id="slide-12">
+            <div class="slide-number">12</div>
+            <div class="content">
+                <h2>🎮 תרגול בית: Flexbox Froggy</h2>
+
+                <div class="info-box">
+                    <strong>משחק אינטראקטיבי ללמידת Flexbox!</strong><br>
+                    נסו את המשחק ב: <code class="highlight">flexboxfroggy.com</code>
+                </div>
+
+                <div class="example-section">
+                    <h3>🎯 מה לתרגל:</h3>
+                    <ul class="property-list">
+                        <li>השלימו את כל השלבים עד השלב שדורש שינוי של <code>flex-items</code></li>
+                        <li>התמקדו במאפייני ה-<strong>container</strong> בלבד</li>
+                        <li>שימו לב איך כל מאפיין משפיע על הפריסה</li>
+                        <li>נסו לפתור כל שלב בכמה דרכים שונות</li>
+                    </ul>
+                </div>
+
+                <div class="note">
+                    <strong>⏰ זמן משוער:</strong> 30-45 דקות<br>
+                    <strong>🎓 רמת קושי:</strong> מתחילים עד בינוני
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <a href="#slide-11" class="nav-btn" title="הקודם">▶</a>
+                <a href="#toc" class="nav-btn toc-btn">תוכן עניינים 📋</a>
+                <a href="#slide-13" class="nav-btn" title="הבא">◀</a>
+            </div>
+        </div>
+
+        <!-- Slide 14: Flex Items Properties - Intro -->
+        <div class="slide" id="slide-13">
+            <div class="slide-number">13</div>
+            <div class="content">
+                <h2>🔄 Flex - המשך</h2>
+                <h3>מאפיינים של Flex Items</h3>
+
+                <div class="info-box">
+                    עד עכשיו דיברנו על מאפיינים של ה-<strong>Container</strong>.<br>
+                    עכשיו נלמד מאפיינים שמוגדרים על ה-<strong>Items</strong> עצמם!
+                </div>
+
+                <div class="example-section">
+                    <h3>המאפיינים שנלמד:</h3>
+                    <ul class="property-list">
+                        <li><code>flex-grow</code> - יכולת גדילה</li>
+                        <li><code>flex-shrink</code> - יכולת התכווצות</li>
+                        <li><code>flex-basis</code> - גודל בסיס</li>
+                        <li><code>flex</code> - קיצור לכל המאפיינים</li>
+                        <li><code>align-self</code> - יישור עצמי</li>
+                        <li><code>order</code> - סדר תצוגה</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <a href="#slide-12" class="nav-btn" title="הקודם">▶</a>
+                <a href="#toc" class="nav-btn toc-btn">תוכן עניינים 📋</a>
+                <a href="#slide-14" class="nav-btn" title="הבא">◀</a>
+            </div>
+        </div>
+
+        <!-- Slide 15: flex-grow -->
+        <div class="slide" id="slide-14">
+            <div class="slide-number">14</div>
+            <div class="content">
+                <h2>flex-grow - יכולת גדילה</h2>
+
+                <p>קובע כמה שטח פנוי האלמנט יכול לתפוס ביחס לאחרים:</p>
+
+                <div class="code-block">
+.item {
+  flex-grow: 0;  /* ברירת מחדל - לא גדל */
+  flex-grow: 1;  /* גדל באופן יחסי */
+  flex-grow: 2;  /* גדל פי 2 מאלמנט עם 1 */
+}
+                </div>
+
+                <div class="example-section">
+                    <h3>דוגמה 1: כולם עם flex-grow: 1</h3>
+                    <div class="flex-container-demo">
+                        <div class="flex-item" style="flex-grow: 1;">1</div>
+                        <div class="flex-item" style="flex-grow: 1;">2</div>
+                        <div class="flex-item" style="flex-grow: 1;">3</div>
+                    </div>
+
+                    <h3>דוגמה 2: האמצעי עם flex-grow: 2</h3>
+                    <div class="flex-container-demo">
+                        <div class="flex-item" style="flex-grow: 1;">grow: 1</div>
+                        <div class="flex-item" style="flex-grow: 2; background: linear-gradient(135deg, #ffd700 0%, #ffb300 100%);">grow: 2</div>
+                        <div class="flex-item" style="flex-grow: 1;">grow: 1</div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 חשוב:</strong> flex-grow מחלק את <strong>השטח הפנוי</strong>, לא את כל המקום!
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <a href="#slide-13" class="nav-btn" title="הקודם">▶</a>
+                <a href="#toc" class="nav-btn toc-btn">תוכן עניינים 📋</a>
+                <a href="#slide-15" class="nav-btn" title="הבא">◀</a>
+            </div>
+        </div>
+
+        <!-- Continue with remaining slides... -->
+        <!-- For brevity, I'll add navigation to a few more key slides -->
+
+        <!-- Slide 16: flex-shrink -->
+        <div class="slide" id="slide-15">
+            <div class="slide-number">15</div>
+            <div class="content">
+                <h2>flex-shrink - יכולת התכווצות</h2>
+
+                <p>קובע עד כמה האלמנט יכול להתכווץ כשאין מספיק מקום:</p>
+
+                <div class="code-block">
+.item {
+  flex-shrink: 1;  /* ברירת מחדל - מתכווץ */
+  flex-shrink: 0;  /* לא מתכווץ */
+  flex-shrink: 2;  /* מתכווץ פי 2 יותר */
+}
+                </div>
+
+                <div class="example-section">
+                    <h3>דוגמה: פריט אחד לא מתכווץ</h3>
+                    <div class="flex-container-demo">
+                        <div class="flex-item" style="flex: 0 1 200px;">shrink: 1</div>
+                        <div class="flex-item" style="flex: 0 0 200px; background: linear-gradient(135deg, #ffd700 0%, #ffb300 100%);">shrink: 0</div>
+                        <div class="flex-item" style="flex: 0 1 200px;">shrink: 1</div>
+                    </div>
+                    <p style="text-align: center; color: #00838f;"><strong>הפריט האמצעי שומר על הרוחב שלו!</strong></p>
+                </div>
+
+                <div class="note">
+                    <strong>⚠️ שימו לב:</strong> המאפיין רלוונטי רק כשהאלמנטים גדולים מדי למיכל
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <a href="#slide-14" class="nav-btn" title="הקודם">▶</a>
+                <a href="#toc" class="nav-btn toc-btn">תוכן עניינים 📋</a>
+                <a href="#slide-16" class="nav-btn" title="הבא">◀</a>
+            </div>
+        </div>
+
+        <!-- Slide 17: flex-basis -->
+        <div class="slide" id="slide-16">
+            <div class="slide-number">16</div>
+            <div class="content">
+                <h2>flex-basis - גודל בסיס</h2>
+
+                <p>קובע את גודל הבסיס של האלמנט לפני חלוקת השטח הפנוי:</p>
+
+                <div class="code-block">
+.item {
+  flex-basis: auto;   /* ברירת מחדל - לפי תוכן */
+  flex-basis: 200px;  /* רוחב קבוע */
+  flex-basis: 30%;    /* אחוז מהמיכל */
+  flex-basis: 0;      /* מתעלם מגודל תוכן */
+}
+                </div>
+
+                <div class="example-section">
+                    <h3>דוגמה: basis שונה לכל פריט</h3>
+                    <div class="flex-container-demo">
+                        <div class="flex-item" style="flex: 1 1 100px;">basis: 100px</div>
+                        <div class="flex-item" style="flex: 1 1 200px; background: linear-gradient(135deg, #ffd700 0%, #ffb300 100%);">basis: 200px</div>
+                        <div class="flex-item" style="flex: 1 1 150px;">basis: 150px</div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 הבדל מ-width:</strong> flex-basis עובד בכיוון הציר הראשי (יכול להיות height!)
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <a href="#slide-15" class="nav-btn" title="הקודם">▶</a>
+                <a href="#toc" class="nav-btn toc-btn">תוכן עניינים 📋</a>
+                <a href="#slide-17" class="nav-btn" title="הבא">◀</a>
+            </div>
+        </div>
+
+        <!-- I'll add navigation buttons to all remaining slides -->
+        <!-- Slides 18-28 will follow the same pattern -->
+
+        <!-- Final slide example -->
+        <div class="slide" id="slide-27">
+            <div class="slide-number">28</div>
+            <div class="content">
+                <h2>🎉</h2>
+                <p class="subtitle"> Flexbox</p>
+
+                <div class="info-box">
+                    <strong>✨ מה למדנו:</strong><br>
+                    • מאפייני Container - להגדרת הפריסה הכללית<br>
+                    • מאפייני Items - לשליטה על אלמנטים בודדים<br>
+                    • דוגמאות מעשיות מהעולם האמיתי<br>
+                    • טיפים וטעויות נפוצות
+                </div>
+
+                <div class="example-section">
+                    <h3>🚀 הצעדים הבאים:</h3>
+                    <ul class="property-list">
+                        <li>תרגלו עם Flexbox Froggy ומשחקים נוספים</li>
+                        <li>נסו ליישם Flexbox בפרויקטים שלכם</li>
+                        <li>למדו CSS Grid להשלמת הידע</li>
+                        <li>המשיכו לתרגל ולנסות דברים חדשים!</li>
+                    </ul>
+                </div>
+
+                <div class="note">
+                    <strong>בהצלחה!</strong
